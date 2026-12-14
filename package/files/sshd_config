@@ -1,0 +1,24 @@
+# OpenSSH 10 for webOS (com.binkonomics.openssh).
+# This file is replaced on upgrade. Put local changes in /opt/etc/openssh/sshd_config.d/*.conf:
+# sshd uses the first value it sees for each setting, and those files are read first.
+Include /opt/etc/openssh/sshd_config.d/*.conf
+
+Port 22
+HostKey /opt/etc/openssh/ssh_host_ed25519_key
+
+# Key-only root login
+PermitRootLogin prohibit-password
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+
+# Drop dead Wi-Fi connections after about 3 minutes
+ClientAliveInterval 60
+ClientAliveCountMax 3
+
+# webOS has no X server
+X11Forwarding no
+
+Subsystem sftp /opt/libexec/sftp-server

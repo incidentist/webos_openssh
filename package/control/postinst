@@ -1,0 +1,33 @@
+#!/bin/sh
+# Preware runs this after ipkg unpacks the package (ipkg -o skips scripts itself).
+APPID=com.binkonomics.openssh
+APPS=/media/cryptofs/apps
+APPDIR=${APPS}/usr/palm/applications/${APPID}
+
+[ -d ${APPDIR} ] || { echo "Missing ${APPDIR}" ; exit 1 ; }
+
+# Symlink our files into /opt, where optware's OpenSSH lived
+cd ${APPDIR}/opt
+find bin etc libexec sbin -type d -exec mkdir -p /opt/{} \;
+find bin etc libexec sbin -type f -exec ln -sf ${APPDIR}/opt/{} /opt/{} \;
+
+# Local settings go here and survive upgrades (sshd_config itself is replaced on upgrade)
+mkdir -p /opt/etc/openssh/sshd_config.d
+
+# Empty, root-owned directory that sshd chroots its unprivileged child into
+mkdir -p /var/empty
+chmod 755 /var/empty
+
+# Host key. Kept on uninstall, like optware's, so reinstalling keeps the same fingerprint.
+if [ ! -f /opt/etc/openssh/ssh_host_ed25519_key ]; then
+  echo Generating ed25519 host key...
+  /opt/bin/ssh-keygen -q -t ed25519 -f /opt/etc/openssh/ssh_host_ed25519_key -C '' -N ''
+fi
+
+# Start now and at every boot
+rm -f /var/palm/event.d/${APPID}
+mkdir -p /var/palm/event.d
+cp ${APPDIR}/upstart/${APPID} /var/palm/event.d/${APPID}
+/sbin/start ${APPID}
+
+exit 0

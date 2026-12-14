@@ -1,0 +1,26 @@
+description "OpenSSH 10 daemon"
+
+start on started LunaSysMgr
+stop on started start_update
+
+console none
+
+# Keep SSH sessions from slowing down the UI
+nice 5
+
+# Restart sshd if it exits or dies
+respawn
+
+pre-start script
+    mkdir -p /var/empty
+    # Allow SSH on Wi-Fi (eth0) only, port 22
+    /usr/sbin/iptables -D INPUT -i eth0 -p tcp --dport 22 -j ACCEPT || /bin/true
+    /usr/sbin/iptables -I INPUT -i eth0 -p tcp --dport 22 -j ACCEPT
+end script
+
+post-stop script
+    /usr/sbin/iptables -D INPUT -i eth0 -p tcp --dport 22 -j ACCEPT || /bin/true
+end script
+
+# -D: stay in the foreground for upstart. Logs go to syslog (/var/log/messages).
+exec /opt/sbin/sshd -D -f /opt/etc/openssh/sshd_config
