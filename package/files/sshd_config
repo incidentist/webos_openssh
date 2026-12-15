@@ -4,6 +4,7 @@
 Include /opt/etc/openssh/sshd_config.d/*.conf
 
 Port 22
+HostKey /opt/etc/openssh/ssh_host_mldsa44_ed25519_key
 HostKey /opt/etc/openssh/ssh_host_ed25519_key
 
 # Key-only root login

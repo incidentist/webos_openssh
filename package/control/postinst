@@ -18,11 +18,15 @@ mkdir -p /opt/etc/openssh/sshd_config.d
 mkdir -p /var/empty
 chmod 755 /var/empty
 
-# Host key. Kept on uninstall, like optware's, so reinstalling keeps the same fingerprint.
-if [ ! -f /opt/etc/openssh/ssh_host_ed25519_key ]; then
-  echo Generating ed25519 host key...
-  /opt/bin/ssh-keygen -q -t ed25519 -f /opt/etc/openssh/ssh_host_ed25519_key -C '' -N ''
-fi
+# Host keys: post-quantum ML-DSA-44+ed25519 composite, plus plain ed25519 for older clients.
+# Kept on uninstall, like optware's, so reinstalling keeps the same fingerprints.
+for t in mldsa44-ed25519 ed25519; do
+  k=/opt/etc/openssh/ssh_host_$(echo $t | tr - _)_key
+  if [ ! -f $k ]; then
+    echo Generating $t host key...
+    /opt/bin/ssh-keygen -q -t $t -f $k -C '' -N ''
+  fi
+done
 
 # Start now and at every boot
 rm -f /var/palm/event.d/${APPID}
