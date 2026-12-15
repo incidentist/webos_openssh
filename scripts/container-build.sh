@@ -41,6 +41,7 @@ for f in ssh scp sftp ssh-add ssh-agent ssh-keygen ssh-keyscan; do $STRIP -o $A/
 $STRIP -o $A/opt/sbin/sshd sshd
 for f in sshd-session sshd-auth sftp-server ssh-pkcs11-helper ssh-sk-helper; do $STRIP -o $A/opt/libexec/$f $f; done
 cp /w/package/files/sshd_config $A/opt/etc/openssh/sshd_config
+install -m 755 /w/package/files/sshd-session-wrapper $A/opt/libexec/sshd-session-wrapper
 mkdir -p $A/upstart && cp /w/package/files/upstart $A/upstart/$APPID
 # Refuse anything that needs a newer glibc than the device's 2.8
 bad=$(for f in $A/opt/*/*; do arm-linux-gnueabi-objdump -T $f 2>/dev/null | grep -oE 'GLIBC_2\.(9|[1-9][0-9])' || true; done | sort -u)

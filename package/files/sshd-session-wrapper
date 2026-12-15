@@ -1,0 +1,5 @@
+#!/bin/sh
+# sshd runs this for every new connection (SshdSessionPath in sshd_config).
+# Recreate the privilege-separation chroot if something deleted it, then hand over.
+[ -d /var/empty ] || { mkdir -p /var/empty && chmod 755 /var/empty; }
+exec /opt/libexec/sshd-session "$@"

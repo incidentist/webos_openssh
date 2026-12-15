@@ -23,3 +23,6 @@ ClientAliveCountMax 3
 X11Forwarding no
 
 Subsystem sftp /opt/libexec/sftp-server
+
+# Wrapper recreates /var/empty (needed for every login) if it goes missing
+SshdSessionPath /opt/libexec/sshd-session-wrapper
