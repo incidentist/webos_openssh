@@ -1,20 +1,35 @@
 #!/bin/sh
-# Preware runs this after ipkg unpacks the package (ipkg -o skips scripts itself).
+# Preware and WebOS Quick Install run this after ipkg unpacks the package (ipkg -o skips scripts).
+# Also runs on upgrade: Preware installs a new version over the old one without running the old prerm.
 APPID=com.binkonomics.openssh
 APPS=/media/cryptofs/apps
 APPDIR=${APPS}/usr/palm/applications/${APPID}
 
-[ -d ${APPDIR} ] || { echo "Missing ${APPDIR}" ; exit 1 ; }
+# The installer runs scripts with cwd = the app's dir; don't depend on it.
+cd /
+
+# Guards, before touching anything. WOSQI and plain ipkg ignore the feed's device gates.
+MACHINE=$(cat /etc/prefs/properties/machineName 2>/dev/null)
+case "${MACHINE}" in
+  tenderloin|topaz) ;;
+  *) echo "OpenSSH 10 is built for the HP TouchPad only (this is '${MACHINE}')." ; exit 1 ;;
+esac
+if [ -f ${APPS}/usr/lib/ipkg/info/mobi.optware.openssh.control ] ; then
+  echo "Remove the optware OpenSSH package (mobi.optware.openssh) first: both use port 22 and /opt." ; exit 1
+fi
+[ -d ${APPDIR}/opt ] || { echo "Missing ${APPDIR}/opt" ; exit 1 ; }
 
 # Symlink our files into /opt, where optware's OpenSSH lived
-cd ${APPDIR}/opt
+cd ${APPDIR}/opt || exit 1
 find bin etc libexec sbin -type d -exec mkdir -p /opt/{} \;
 find bin etc libexec sbin -type f -exec ln -sf ${APPDIR}/opt/{} /opt/{} \;
+cd /
 
 # Local settings go here and survive upgrades (sshd_config itself is replaced on upgrade)
 mkdir -p /opt/etc/openssh/sshd_config.d
 
 # Empty, root-owned directory that sshd chroots its unprivileged child into
+# (sshd-session-wrapper also recreates it if it goes missing)
 mkdir -p /var/empty
 chmod 755 /var/empty
 
@@ -28,10 +43,12 @@ for t in mldsa44-ed25519 ed25519; do
   fi
 done
 
-# Start now and at every boot
+# Start now and at every boot. On upgrade, restart so the new sshd takes over;
+# open SSH sessions keep running on the old binaries until they close.
 rm -f /var/palm/event.d/${APPID}
 mkdir -p /var/palm/event.d
 cp ${APPDIR}/upstart/${APPID} /var/palm/event.d/${APPID}
+/sbin/stop ${APPID} >/dev/null 2>&1
 /sbin/start ${APPID}
 
 exit 0

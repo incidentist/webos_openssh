@@ -1,19 +1,21 @@
 #!/bin/sh
-# Preware runs this before ipkg removes the package.
+# Preware runs this before ipkg removes the package. Must be safe to run twice (WOSQI does).
 APPID=com.binkonomics.openssh
 APPS=/media/cryptofs/apps
 APPDIR=${APPS}/usr/palm/applications/${APPID}
 
-/sbin/stop ${APPID}
+cd /
+/sbin/stop ${APPID} >/dev/null 2>&1
 rm -f /var/palm/event.d/${APPID}
 
 # Remove only the /opt links that point at this package
-cd ${APPDIR}/opt
+cd ${APPDIR}/opt 2>/dev/null || exit 0
 for f in $(find bin etc libexec sbin -type f); do
   [ "$(readlink /opt/$f)" = "${APPDIR}/opt/$f" ] && rm -f /opt/$f
 done
 # Remove directories we made if they are now empty (rmdir leaves non-empty ones alone)
 find bin etc libexec sbin -depth -type d -exec rmdir /opt/{} \; 2>/dev/null
+cd /
 
 # Host keys, sshd_config.d and /var/empty are intentionally left in place.
 exit 0
