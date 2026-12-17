@@ -41,6 +41,9 @@ for f in ssh scp sftp ssh-add ssh-agent ssh-keygen ssh-keyscan; do $STRIP -o $A/
 $STRIP -o $A/opt/sbin/sshd sshd
 for f in sshd-session sshd-auth sftp-server ssh-pkcs11-helper ssh-sk-helper; do $STRIP -o $A/opt/libexec/$f $f; done
 cp /w/package/files/sshd_config $A/opt/etc/openssh/sshd_config
+# OpenSSH's licence must ship with the binaries; zlib's licence is in its README
+cp $S/LICENCE $A/LICENCE.openssh
+sed -n '/^Copyright notice/,$p' $B/zlib/README > $A/LICENCE.zlib
 install -m 755 /w/package/files/sshd-session-wrapper $A/opt/libexec/sshd-session-wrapper
 mkdir -p $A/upstart && cp /w/package/files/upstart $A/upstart/$APPID
 # Refuse anything that needs a newer glibc than the device's 2.8

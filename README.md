@@ -10,6 +10,15 @@ Replaces the optware `mobi.optware.openssh` 5.9p1 package.
 
 ## Build
 
+Requirements:
+
+- Docker.
+- The `webos-pdk:linaro-4.9.4` image, which is **not built by this repo**. It is
+  Ubuntu 22.04 (x86_64) plus the Linaro GCC 4.9.4 `arm-linux-gnueabi` toolchain
+  (`gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz`, from dl.armbian.com/_toolchain since releases.linaro.org is gone)
+  and the webOS PDK headers from webOS-SDK-Redux. This build only uses the compiler; any `arm-linux-gnueabi` GCC with
+  a glibc that the binaries can run against on glibc 2.8 should work.
+
     ./build.sh            # needs Docker image webos-pdk:linaro-4.9.4; REBUILD=1 forces a clean OpenSSH build
     ./serve-feed.sh       # serves dist/ as a feed on http://<mac>:8000
 
@@ -27,6 +36,11 @@ then refresh feeds in Preware (or `ipkg -o /media/cryptofs/apps update`).
 - configure's cross-compile guess for select-under-rlimit is overridden.
 - privsep user `nobody` (webOS has no `sshd` user); `postinst` creates `/var/empty`.
 - `ipk` archives are written by `scripts/mkar.py`: GNU ar adds a trailing `/` to member names, which ipkg doesn't expect.
+
+## License
+
+The build scripts and packaging in this repo are ISC-licensed (see `LICENSE`). The package contains OpenSSH and zlib,
+under their own licences, which are shipped in the package as `LICENCE.openssh` and `LICENCE.zlib`.
 
 ## Files on the device
 
